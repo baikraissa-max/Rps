@@ -9,6 +9,7 @@ interface GameDetailModalProps {
   onToggleFavorite: (id: string, e: React.MouseEvent) => void;
   onEdit: (game: RobloxGame) => void;
   onDelete: (id: string) => void;
+  onCopyLink: (url: string) => void;
   isDarkMode: boolean;
 }
 
@@ -18,6 +19,7 @@ export default function GameDetailModal({
   onToggleFavorite,
   onEdit,
   onDelete,
+  onCopyLink,
   isDarkMode,
 }: GameDetailModalProps) {
   if (!game) return null;
@@ -167,6 +169,20 @@ export default function GameDetailModal({
                   {game.isFavorite ? 'Favorit Saya' : 'Tambah ke Favorit'}
                 </button>
 
+                {/* Copy Link Button */}
+                <button
+                  id="detail-copy-btn"
+                  onClick={() => onCopyLink(game.privateServerUrl)}
+                  className={`w-full py-3 px-4 rounded-lg font-semibold text-sm transition-all flex items-center justify-center gap-2 border ${
+                    isDarkMode 
+                      ? 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border-zinc-800' 
+                      : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border-zinc-200'
+                  }`}
+                >
+                  <span className="text-sm">📋</span>
+                  Copy Link Server
+                </button>
+
                 {/* Edit Button */}
                 <button
                   id="detail-edit-btn"
@@ -207,20 +223,33 @@ export default function GameDetailModal({
           </div>
 
           {/* Footer Join Action Bar */}
-          <div className={`p-6 md:p-8 border-t flex items-center justify-between gap-4 ${
+          <div className={`p-6 md:p-8 border-t flex flex-col sm:flex-row items-center justify-between gap-4 ${
             isDarkMode ? 'border-zinc-850 bg-zinc-900' : 'border-zinc-100 bg-zinc-50'
           }`}>
             <span className="text-xs text-zinc-500 hidden sm:block">
-              Siap meluncur? Klik tombol untuk membuka game di Roblox.
+              Siap meluncur? Klik tombol untuk membuka game di Roblox atau salin linknya.
             </span>
-            <button
-              id="join-server-big-btn"
-              onClick={handleJoinServer}
-              className="w-full sm:w-auto px-10 py-4 rounded-xl font-bold text-base bg-red-600 hover:bg-red-700 text-white shadow-xl shadow-red-600/30 active:scale-95 transition-all flex items-center justify-center gap-2.5"
-            >
-              <span>Join Private Server</span>
-              <ExternalLink className="w-5 h-5" />
-            </button>
+            <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+              <button
+                id="copy-server-big-btn"
+                onClick={() => onCopyLink(game.privateServerUrl)}
+                className={`w-full sm:w-auto px-6 py-4 rounded-xl font-bold text-base transition-all flex items-center justify-center gap-2 border ${
+                  isDarkMode
+                    ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border-zinc-700'
+                    : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-850 border-zinc-200'
+                }`}
+              >
+                <span>📋 Copy Link</span>
+              </button>
+              <button
+                id="join-server-big-btn"
+                onClick={handleJoinServer}
+                className="w-full sm:w-auto px-10 py-4 rounded-xl font-bold text-base bg-red-600 hover:bg-red-700 text-white shadow-xl shadow-red-600/30 active:scale-95 transition-all flex items-center justify-center gap-2.5"
+              >
+                <span>Join Private Server</span>
+                <ExternalLink className="w-5 h-5" />
+              </button>
+            </div>
           </div>
 
         </motion.div>

@@ -41,6 +41,7 @@ export default function App() {
   const [selectedGame, setSelectedGame] = useState<RobloxGame | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingGame, setEditingGame] = useState<RobloxGame | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   
   // Filtering & Search States
   const [searchQuery, setSearchQuery] = useState('');
@@ -120,6 +121,42 @@ export default function App() {
     if (e) e.stopPropagation();
     setEditingGame(game);
     setIsFormOpen(true);
+  };
+
+  const handleCopyLink = (url: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url)
+        .then(() => {
+          setToastMessage('Link berhasil disalin!');
+          setTimeout(() => setToastMessage(null), 2500);
+        })
+        .catch(() => {
+          fallbackCopyText(url);
+        });
+    } else {
+      fallbackCopyText(url);
+    }
+  };
+
+  const fallbackCopyText = (url: string) => {
+    const textArea = document.createElement('textarea');
+    textArea.value = url;
+    textArea.style.position = 'fixed';
+    textArea.style.left = '-999999px';
+    textArea.style.top = '-999999px';
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    try {
+      document.execCommand('copy');
+      setToastMessage('Link berhasil disalin!');
+      setTimeout(() => setToastMessage(null), 2500);
+    } catch (err) {
+      console.error('Failed to copy', err);
+    }
+    document.body.removeChild(textArea);
   };
 
   // Processing Filtered Games
@@ -254,10 +291,10 @@ export default function App() {
           /* Normal Dashboard Layout with games */
           <div>
             
-            {/* Netflix style Hero Banner of featured game (Only when no search/favorites filters are active to prevent clutter) */}
+            {/* Netflix style Hero Banner of featured games (Only when no search/favorites filters are active to prevent clutter) */}
             {searchQuery === '' && filterMode === 'all' && (
               <HeroBanner 
-                game={featuredGame} 
+                games={games} 
                 onSelect={(g) => setSelectedGame(g)}
                 onToggleFavorite={handleToggleFavorite}
                 isDarkMode={isDarkMode}
@@ -366,6 +403,7 @@ export default function App() {
                           e.stopPropagation();
                         }
                       }}
+                      onCopyLink={handleCopyLink}
                       isDarkMode={isDarkMode}
                     />
                   ))}
@@ -419,8 +457,24 @@ export default function App() {
         onDelete={(id) => {
           handleDeleteGame(id);
         }}
+        onCopyLink={(url) => handleCopyLink(url)}
         isDarkMode={isDarkMode}
       />
+
+      {/* Floating Clipboard Copy Success Toast Notification */}
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: 50, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.9 }}
+            className="fixed bottom-6 right-6 z-50 bg-zinc-900 text-white border border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:border-zinc-850 px-5 py-3.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-semibold"
+          >
+            <span className="text-emerald-500 font-extrabold text-base">✓</span>
+            <span>{toastMessage}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
     </div>
   );

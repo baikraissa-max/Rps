@@ -10,6 +10,7 @@ interface GameCardProps {
   onToggleFavorite: (id: string, e: React.MouseEvent) => void;
   onEdit: (game: RobloxGame, e: React.MouseEvent) => void;
   onDelete: (id: string, e: React.MouseEvent) => void;
+  onCopyLink: (url: string, e: React.MouseEvent) => void;
   isDarkMode: boolean;
 }
 
@@ -19,6 +20,7 @@ export default function GameCard({
   onToggleFavorite,
   onEdit,
   onDelete,
+  onCopyLink,
   isDarkMode,
 }: GameCardProps) {
   return (
@@ -48,6 +50,14 @@ export default function GameCard({
           
           {/* Top Quick Actions */}
           <div className="flex items-center justify-end gap-2 self-end">
+            <button
+              id={`copy-btn-hover-${game.id}`}
+              onClick={(e) => onCopyLink(game.privateServerUrl, e)}
+              className="p-1.5 rounded-full bg-black/60 backdrop-blur-md text-zinc-300 hover:text-emerald-400 hover:scale-110 active:scale-95 transition-all"
+              title="Copy Link Server"
+            >
+              <span className="text-sm">📋</span>
+            </button>
             <button
               id={`fav-btn-hover-${game.id}`}
               onClick={(e) => onToggleFavorite(game.id, e)}
@@ -102,6 +112,14 @@ export default function GameCard({
         {/* Mobile Quick Action Strip (visible always on small touch screens when not hovered) */}
         <div className="absolute bottom-2 right-2 md:hidden flex items-center gap-1.5 z-10">
           <button
+            id={`copy-btn-mobile-${game.id}`}
+            onClick={(e) => onCopyLink(game.privateServerUrl, e)}
+            className="p-2 rounded-full bg-black/75 backdrop-blur-md text-white shadow-md"
+            title="Salin Link"
+          >
+            <span className="text-xs">📋</span>
+          </button>
+          <button
             id={`fav-btn-mobile-${game.id}`}
             onClick={(e) => onToggleFavorite(game.id, e)}
             className="p-2 rounded-full bg-black/75 backdrop-blur-md text-white shadow-md"
@@ -142,6 +160,20 @@ export default function GameCard({
           ) : (
             <p className="text-xs text-zinc-500 italic">Tidak ada deskripsi.</p>
           )}
+
+          {/* Copy Link static button */}
+          <button
+            id={`copy-btn-static-${game.id}`}
+            onClick={(e) => onCopyLink(game.privateServerUrl, e)}
+            className={`mt-2.5 w-full py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+              isDarkMode
+                ? 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700/50'
+                : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700 border border-zinc-200'
+            }`}
+          >
+            <span>📋</span>
+            <span>Copy Link</span>
+          </button>
         </div>
 
         {/* Launch Info */}
