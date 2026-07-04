@@ -1,0 +1,6 @@
+{
+  "name": "Roblox Private Server Launcher",
+  "description": "Launcher server private Roblox dengan desain modern seperti Netflix/Steam. Simpan, kelola, dan gabung ke server private Roblox favorit Anda secara instan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
